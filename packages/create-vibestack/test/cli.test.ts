@@ -185,6 +185,11 @@ describe.concurrent("create-vibestack CLI", () => {
     );
   }));
 
+  test("scaffolds an example with the release tarball when no version is passed, never the example's own in-repository pin", () => withTempDir(async (cwd) => {
+    await runNode([cliPath, "order-demo", "--example", "order", "--no-install"], cwd);
+    expect(readJson(path.join(cwd, "order-demo", "package.json")).devDependencies.vibestack).toBe(`https://github.com/lalalune/vibestack/releases/download/v${pkgVersion}/vibestack-${pkgVersion}.tgz`);
+  }));
+
   test("writes vibestack.json when --mode is specified", () => withTempDir(async (cwd) => {
     await runNode([cliPath, "plain-ts-app", "--mode", "typescript", "--no-install"], cwd);
     expect(readJson(path.join(cwd, "plain-ts-app", "vibestack.json"))).toEqual({ mode: "typescript" });
@@ -285,5 +290,22 @@ registerHooks({ load(url, context, next) {
 } });`)}`;
     await expect(runNode(["--import", withoutDirname, cliPath, "dirnameless-app", "--no-install"], cwd)).rejects.toThrow("this is Node 20.10.0; nothing was written. Install Node 26");
     expect(fs.readdirSync(cwd)).toEqual([]);
+  }));
+
+  test("refuses an unknown target, naming the available ones, and writes nothing", () => withTempDir(async (cwd) => {
+    await expect(runNode([cliPath, "no-such-stack", "--target", "python", "--no-install"], cwd)).rejects.toThrow('Unknown target "python". Choose one of: everything-dev');
+    expect(fs.readdirSync(cwd)).toEqual([]);
+  }));
+
+  test("scaffolds an everything-dev app for --target everything-dev: authored config, the owned spec, and the aligned manifest", () => withTempDir(async (cwd) => {
+    await runNode([cliPath, "ed-app", "--target", "everything-dev", "--no-install"], cwd);
+    const target = path.join(cwd, "ed-app");
+    expect(fs.existsSync(path.join(target, "apps/app/bos.app.ts"))).toBe(true);
+    expect(fs.readFileSync(path.join(target, "apps/app/bos.app.ts"), "utf8")).toContain('release: "2.0.0-rc.46"');
+    expect(fs.readFileSync(path.join(target, "vibestack.json"), "utf8")).toContain('"apps/app"');
+    expect(fs.existsSync(path.join(target, "apps/app/api/src/index.ts"))).toBe(true);
+    expect(fs.existsSync(path.join(target, "apps/app/test/drivers/counter.ts"))).toBe(true);
+    expect(fs.existsSync(path.join(target, "apps/app/ui/src/routes/_authenticated/counter.tsx"))).toBe(true);
+    expect(readJson(path.join(target, "package.json")).dependencies.vibestack).toContain("/lalalune/vibestack/releases/");
   }));
 });

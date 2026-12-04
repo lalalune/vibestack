@@ -1,0 +1,7 @@
+{
+  "mode": "typescript",
+  "stages": { "types": "tsc", "tests": "vitest", "explore": "skip" },
+  "spec": {
+    "owners": { "counter": "apps/app" }
+  }
+}

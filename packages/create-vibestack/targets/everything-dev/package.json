@@ -1,0 +1,19 @@
+{
+  "name": "my-vibestack-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "check": "spec check",
+    "gen": "spec gen",
+    "accept": "spec accept",
+    "new": "spec new",
+    "studio": "spec studio --open",
+    "test": "pnpm --dir apps/app run test",
+    "postinstall": "vibestack link"
+  },
+  "dependencies": {
+    "vibestack": "https://github.com/lalalune/vibestack/releases/download/v0.3.4/vibestack-0.3.4.tgz"
+  }
+}
