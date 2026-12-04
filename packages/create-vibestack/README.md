@@ -20,7 +20,8 @@ workflows only at a repository's root, and the next steps say that repository's 
 | Flag | Description |
 | --- | --- |
 | `--example <name>` | Scaffold an example instead of the starter template (`order`, `dashboard`, `fullstack`, `assistant`), with the template's `.github/workflows/check.yml` and the `.nvmrc` it reads |
-| `--mode <mode>` | Write `vibestack.json` with `vibelang`, `typescript`, or `specs-only` |
+| `--mode <mode>` | Write `vibestack.json` with `vibelang`, `typescript`, or `specs-only`; where one already exists, as a target's own does, only its `mode` changes |
+| `--target <name>` | Scaffold for a target stack instead of the omakase template, from `targets/<name>/` — one directory per target, each carrying its own stack, its `vibestack.json` (mode and stages), and its check workflow. A target's own vibestack version — a root pin or its workspace catalog's entry — is kept unless `--vibestack-version` passes one; a pin that only resolves inside its authoring repository refuses. Adding a target is a directory, not a CLI change |
 | `--no-install` | Skip `pnpm install`, `vibestack init`, and `vibestack doctor --install` (which downloads Dafny 4.11 and its Z3, Quint's evaluator and Chromium once, where they are missing); the next steps it prints list them, with a second `pnpm install` for what `vibestack init` adds to `package.json`, and, where it made the repository, a `git add --all && git commit` of the lockfile and agent files they write, which the project's `.github/workflows/check.yml` installs from |
 | `--dev` / `--no-dev` | Start `pnpm dev` (Studio and the app) when done, or do not; by default a person in a terminal is asked |
 | `--vibestack-version <ver\|path>` | Pin `vibestack` to a specific release URL, `latest`, semver range, local directory, or tarball |

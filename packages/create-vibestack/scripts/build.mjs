@@ -59,6 +59,8 @@ const cacheDir = path.join(pkgDir, ".cache");
 const buildInfo = path.join(cacheDir, "build.tsbuildinfo");
 const bundledTemplateDir = path.join(pkgDir, "template");
 const sourceTemplateDir = path.resolve(pkgDir, "..", "..", "template");
+const bundledTargetsDir = path.join(pkgDir, "targets");
+const sourceTargetsDir = path.resolve(pkgDir, "..", "..", "targets");
 const tscBin = createRequire(import.meta.url).resolve("typescript/bin/tsc");
 
 function removeOrphanedOutputs(dir, rootDir) {
@@ -112,10 +114,11 @@ await Promise.all([
       fs.chmodSync(cliOut, 0o755);
     }
   }),
-  Promise.resolve().then(() => {
-    syncDirectory(sourceTemplateDir, bundledTemplateDir, {
-      exclude: EXCLUDED_ENTRIES,
-      mapName: (name) => (name === ".gitignore" ? "_gitignore" : name),
-    });
+  syncDirectory(sourceTemplateDir, bundledTemplateDir, {
+    exclude: EXCLUDED_ENTRIES,
+    mapName: (name) => (name === ".gitignore" ? "_gitignore" : name),
   }),
+  fs.existsSync(sourceTargetsDir)
+    ? syncDirectory(sourceTargetsDir, bundledTargetsDir, { exclude: EXCLUDED_ENTRIES })
+    : fs.rmSync(bundledTargetsDir, { recursive: true, force: true }),
 ]);

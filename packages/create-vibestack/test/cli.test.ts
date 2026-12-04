@@ -185,6 +185,11 @@ describe.concurrent("create-vibestack CLI", () => {
     );
   }));
 
+  test("scaffolds an example with the release tarball when no version is passed, never the example's own in-repository pin", () => withTempDir(async (cwd) => {
+    await runNode([cliPath, "order-demo", "--example", "order", "--no-install"], cwd);
+    expect(readJson(path.join(cwd, "order-demo", "package.json")).devDependencies.vibestack).toBe(`https://github.com/lalalune/vibestack/releases/download/v${pkgVersion}/vibestack-${pkgVersion}.tgz`);
+  }));
+
   test("writes vibestack.json when --mode is specified", () => withTempDir(async (cwd) => {
     await runNode([cliPath, "plain-ts-app", "--mode", "typescript", "--no-install"], cwd);
     expect(readJson(path.join(cwd, "plain-ts-app", "vibestack.json"))).toEqual({ mode: "typescript" });
@@ -284,6 +289,11 @@ registerHooks({ load(url, context, next) {
   return { ...loaded, source: \`\${source.slice(0, body)}delete import.meta.dirname; delete import.meta.filename;\${source.slice(body)}\` };
 } });`)}`;
     await expect(runNode(["--import", withoutDirname, cliPath, "dirnameless-app", "--no-install"], cwd)).rejects.toThrow("this is Node 20.10.0; nothing was written. Install Node 26");
+    expect(fs.readdirSync(cwd)).toEqual([]);
+  }));
+
+  test("refuses an unknown target, writes nothing, and says what the release bundles", () => withTempDir(async (cwd) => {
+    await expect(runNode([cliPath, "no-such-stack", "--target", "python", "--no-install"], cwd)).rejects.toThrow('Unknown target "python". No targets are bundled in this release.');
     expect(fs.readdirSync(cwd)).toEqual([]);
   }));
 });
